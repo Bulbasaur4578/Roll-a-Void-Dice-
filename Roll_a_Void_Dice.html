@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roll a Void Dice™</title>
+<style>
+body{margin:0;font-family:Arial;background:radial-gradient(circle,#261046,#0d0118,#000);color:#fff;text-align:center;overflow:hidden}
+#bg{position:fixed;inset:0;z-index:-1;background:
+radial-gradient(circle at 20% 30%,#8a2be255 2px,transparent 3px),
+radial-gradient(circle at 70% 60%,#66ccff44 2px,transparent 3px);
+background-size:180px 180px;animation:drift 25s linear infinite}
+@keyframes drift{to{background-position:0 180px}}
+h1{text-shadow:0 0 12px #a5f;margin:20px}
+#diceArea{display:flex;justify-content:center;gap:20px;align-items:center;height:180px}
+.die{width:110px;height:110px;background:#111;border:3px solid #8a2be2;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:bold;box-shadow:0 0 20px #8a2be2;color:#fff}
+.d4{clip-path:polygon(50% 0,0 100%,100% 100%)}
+.d6{border-radius:14px}
+.d8{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.d10{clip-path:polygon(50% 0,90% 20%,100% 65%,50% 100%,0 65%,10% 20%)}
+.d12,.d20{clip-path:polygon(50% 0,78% 8%,95% 30%,95% 70%,78% 92%,50% 100%,22% 92%,5% 70%,5% 30%,22% 8%)}
+.roll{animation:spin .7s}
+@keyframes spin{to{transform:rotate(720deg)}}
+button{margin:4px;padding:10px 16px;background:#111;color:#fff;border:2px solid #8a2be2;border-radius:10px}
+#msg{height:30px;font-weight:bold}
+.success{color:gold}.fail{color:#ff6666}
+</style>
+</head><body>
+<div id="bg"></div>
+<h1>🎲 Roll a Void Dice™</h1>
+<div id="diceArea"><div id="die1" class="die d6">?</div><div id="die2" class="die d10" style="display:none">?</div></div>
+<div id="result">Choose a die.</div><div id="msg"></div>
+<div>
+<button onclick="roll(4)">D4</button><button onclick="roll(6)">D6</button><button onclick="roll(8)">D8</button>
+<button onclick="roll(10)">D10</button><button onclick="roll(12)">D12</button><button onclick="roll(20)">D20</button>
+<button onclick="roll100()">D100</button></div>
+<script>
+const d1=die1,d2=die2,res=result,msg=document.getElementById('msg');
+function shape(n){d1.className='die roll d'+(n==20?20:n);setTimeout(()=>d1.classList.remove('roll'),700);}
+function roll(n){
+d2.style.display='none';shape(n);msg.className='';msg.textContent='';
+let i=0;let t=setInterval(()=>{d1.textContent=1+Math.floor(Math.random()*n);if(++i>12){clearInterval(t);let r=1+Math.floor(Math.random()*n);d1.textContent=r;res.textContent='D'+n+' rolled: '+r;
+if(n==20&&r==20){msg.textContent='⭐ Critical Success!';msg.className='success'}
+else if(n==20&&r==1){msg.textContent='💀 Critical Failure!';msg.className='fail'}
+}},50);}
+function roll100(){
+d1.className='die d10 roll';d2.className='die d10 roll';d2.style.display='flex';msg.textContent='';
+let i=0;let t=setInterval(()=>{
+let tens=Math.floor(Math.random()*10)*10,ones=Math.floor(Math.random()*10);
+d1.textContent=String(tens).padStart(2,'0');d2.textContent=ones;
+if(++i>12){clearInterval(t);
+tens=Math.floor(Math.random()*10)*10;ones=Math.floor(Math.random()*10);
+let total=(tens==0&&ones==0)?100:tens+ones;
+d1.textContent=String(tens).padStart(2,'0');d2.textContent=ones;
+res.textContent='D100: '+total+' ('+String(tens).padStart(2,'0')+' + '+ones+')';
+}},50);
+}
+</script>
+</body></html>
